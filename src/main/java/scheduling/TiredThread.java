@@ -56,7 +56,9 @@ public class TiredThread extends Thread implements Comparable<TiredThread> {
      * it throws IllegalStateException.
      */
     public void newTask(Runnable task) {
-       // TODO
+        if (!handoff.offer(task)) {
+            throw new IllegalStateException("Worker " + id + " is not ready to accept a new task");
+        }
     }
 
     /**
@@ -64,17 +66,66 @@ public class TiredThread extends Thread implements Comparable<TiredThread> {
      * Inserts a poison pill so the worker wakes up and exits.
      */
     public void shutdown() {
-       // TODO
+        alive.set(false);
+        try {
+            handoff.put(POISON_PILL);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Override
     public void run() {
-       // TODO
+        while (alive.get()) {
+            try {
+                // Update idle time before waiting for task
+                long idleStart = idleStartTime.get();
+                if (idleStart > 0) {
+                    timeIdle.addAndGet(System.nanoTime() - idleStart);
+                }
+                
+                // Wait for a task
+                Runnable task = handoff.take();
+                
+                // Check for poison pill
+                if (task == POISON_PILL) {
+                    break;
+                }
+                
+                // Mark as busy and start timing
+                busy.set(true);
+                long taskStart = System.nanoTime();
+                
+                // Execute task
+                task.run();
+                
+                // Update time used
+                long taskEnd = System.nanoTime();
+                timeUsed.addAndGet(taskEnd - taskStart);
+                
+                // Mark as idle again
+                busy.set(false);
+                idleStartTime.set(System.nanoTime());
+                
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
     }
 
     @Override
     public int compareTo(TiredThread o) {
-        // TODO
-        return 0;
+        // Compare by fatigue level (lower is better)
+        double thisFatigue = this.getFatigue();
+        double otherFatigue = o.getFatigue();
+        
+        if (thisFatigue < otherFatigue) {
+            return -1;
+        } else if (thisFatigue > otherFatigue) {
+            return 1;
+        } else {
+            return Integer.compare(this.id, o.id); // tie-breaker by ID
+        }
     }
 }
