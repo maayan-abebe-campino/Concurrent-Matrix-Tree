@@ -25,7 +25,7 @@ public class TiredExecutor {
         workers = new TiredThread[numThreads];
 
         for (int i = 0; i < numThreads; i++) {
-            double fatigueFactor = 1.0; // every worker has the same fatigue factor for now
+            double fatigueFactor = 0.5 + Math.random(); // random fatigue factor between 0.5 and 1.5
             workers[i] = new TiredThread(i, fatigueFactor);
             idleMinHeap.add(workers[i]);
             workers[i].start();
