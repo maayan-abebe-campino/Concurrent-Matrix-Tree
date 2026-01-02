@@ -18,26 +18,34 @@ public class LinearAlgebraEngine {
     }
 
     public ComputationNode run(ComputationNode computationRoot) {
-        // First ensure the tree is properly nested for binary operations
-        computationRoot.associativeNesting();
-        
-        // Process tree until only one MATRIX node remains
-        while (computationRoot.getNodeType() != ComputationNodeType.MATRIX) {
+        try {
+            // First ensure the tree is properly nested for binary operations
+            computationRoot.associativeNesting();
+            // Process tree until only one MATRIX node remains
+            while (computationRoot.getNodeType() != ComputationNodeType.MATRIX) {
             // find a node that is not a MATRIX (operator with all MATRIX children)
             ComputationNode resolvable = computationRoot.findResolvable(); 
-            
+
             if (resolvable == null) {
                 throw new IllegalStateException("No resolvable node found in computation tree");
             }
-            
+
             // Load matrices and compute the result
             loadAndCompute(resolvable);
-            
+
             // The resolvable node is now resolved to a MATRIX
         }
-        
+
         return computationRoot;
-    }
+        } finally {
+            try {
+                executor.shutdown();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }   
+     }
+
 
     public void loadAndCompute(ComputationNode node) {
         // Load operand matrices from children
@@ -79,14 +87,14 @@ public class LinearAlgebraEngine {
     int rowsA = leftMatrix.length();
     int rowsB = rightMatrix.length();
     if (rowsA != rowsB) {
-        throw new IllegalArgumentException("ADD dimension mismatch: different number of rows");
+        throw new IllegalArgumentException("Illegal operation: dimensions mismatch");
     }
     if (rowsA == 0) return tasks;
 
     int colsA = leftMatrix.get(0).length();
     int colsB = rightMatrix.get(0).length();
     if (colsA != colsB) {
-        throw new IllegalArgumentException("ADD dimension mismatch: different number of columns");
+        throw new IllegalArgumentException("Illegal operation: dimensions mismatch");
     }
 
     for (int i = 0; i < rowsA; i++) {
@@ -109,7 +117,7 @@ public class LinearAlgebraEngine {
     int colsB = rightMatrix.get(0).length();
     // A is rowsA x colsA, B is rowsB x colsB
     if (colsA != rowsB) {
-        throw new IllegalArgumentException("MULTIPLY dimension mismatch: cols(A) != rows(B)");
+        throw new IllegalArgumentException("Illegal operation: dimensions mismatch");
     }
 
     // Convert B from row-major to column-major using transpose into a temporary matrix
@@ -156,33 +164,16 @@ public class LinearAlgebraEngine {
     }
 
     public List<Runnable> createTransposeTasks() {
-    List<Runnable> tasks = new ArrayList<>();
-    //Setup and temporary matrix
-    int rows = leftMatrix.length();
-    if (rows == 0) return tasks;
-    int cols = leftMatrix.get(0).length();
-    if (cols == 0) return tasks;
-    double[][] out = new double[cols][rows];
-
-    //Synchronization objects (lock and shared counter)
-    Object lock = new Object();
-    int[] counter = {0};
-    //Create one task per column of the original matrix
-    for (int j = 0; j < cols; j++) {
-        final int colIndex = j;
-        tasks.add(() -> {
-            //Copy column data to the new buffer row
-            for (int i = 0; i < rows; i++) {
-                SharedVector row = leftMatrix.get(i);
-                out[colIndex][i] = row.get(colIndex);
-            }
-            // Only the last thread to finish updates the actual matrix
-            synchronized (lock) {
-                counter[0]++;
-                if (counter[0] == cols) {
-                    leftMatrix.loadRowMajor(out);
-                }
-            }
+        if (leftMatrix == null) 
+            throw new NullPointerException("leftMatrix is null");
+        List<Runnable> tasks = new ArrayList<>(); 
+        int rows = leftMatrix.length();
+        if (rows == 0) return tasks;
+        for (int i = 0; i < rows; i++) {
+            final int rowIndex = i;
+            tasks.add(() -> {
+                SharedVector row = leftMatrix.get(rowIndex);
+                row.transpose();
         });
     }
     return tasks;
