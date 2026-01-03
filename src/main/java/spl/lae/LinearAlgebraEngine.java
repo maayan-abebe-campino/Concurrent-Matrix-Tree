@@ -147,7 +147,6 @@ public class LinearAlgebraEngine {
     // Tasks for negating each row of the left matrix
     public List<Runnable> createNegateTasks() {
         List<Runnable> tasks = new java.util.ArrayList<>();
-        
         // Get number of rows to create tasks
         int numRows = leftMatrix.length();
         

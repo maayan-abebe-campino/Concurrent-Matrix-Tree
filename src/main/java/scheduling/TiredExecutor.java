@@ -46,8 +46,8 @@ public class TiredExecutor {
                     task.run();
                 } finally {
                     // Return worker to heap and decrement counter
-                    idleMinHeap.add(worker);
                     int remaining = inFlight.decrementAndGet();
+                    idleMinHeap.add(worker);
                     
                     // Notify waiting threads if all tasks completed for submitAll
                     if (remaining == 0) {
@@ -101,7 +101,9 @@ public class TiredExecutor {
     }
 
     public synchronized String getWorkerReport() {
+        new Exception("getWorkerReport called").printStackTrace(); // Debug trace
         StringBuilder report = new StringBuilder();
+        report.insert(0, "### REPORT FROM TiredExecutor v2 ###\n"); //Debug header
         report.append("Worker Statistics:\n");
         report.append("==================\n");
         

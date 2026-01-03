@@ -11,31 +11,37 @@ public class Main {
             System.exit(1);
         }
         
-        String inputFile = args[0];
-        String outputFile = args[1];
-        int numThreads = Integer.parseInt(args[2]);
+        int numThreads = Integer.parseInt(args[0]);
+        String inputFile = args[1];
+        String outputFile = args[2];
         
+        LinearAlgebraEngine lae = null; 
+
         try {
             // Parse input JSON
             InputParser parser = new InputParser();
             ComputationNode root = parser.parse(inputFile);
             
             // Create LAE and run computation
-            LinearAlgebraEngine lae = new LinearAlgebraEngine(numThreads);
+            lae = new LinearAlgebraEngine(numThreads);
             ComputationNode result = lae.run(root);
             
             // Write output
             OutputWriter.write(result.getMatrix(), outputFile);
             
-            // Print worker report
-            System.out.println(lae.getWorkerReport());
-            
         } catch (ParseException e) {
             OutputWriter.write("Parse error: " + e.getMessage(), outputFile);
             System.err.println("Parse error: " + e.getMessage());
         } catch (Exception e) {
-            OutputWriter.write("Error: " + e.getMessage(), outputFile);
+            OutputWriter.write(e.getMessage(), outputFile);
             System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+        finally {
+            if (lae != null) {
+                // Print worker report
+                System.out.println(lae.getWorkerReport());
+            }
         }
     }
 }
