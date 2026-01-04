@@ -191,4 +191,113 @@ public class TiredExecutorTest {
         // Should complete immediately without errors
         assertDoesNotThrow(() -> executor.submitAll(emptyTasks));
     }
+
+    // ---------------------------------------------------------
+    //    EDGE CASES TESTS: Robustness and Stress
+    // ---------------------------------------------------------
+
+    /**
+     * Error Handling Test:
+     * Verifies that if a task throws an exception, the executor's internal counter
+     * is still decremented correctly and 'submitAll' does not hang (deadlock).
+     */
+    @Test
+    void testTaskExceptionDoesNotBlockExecution() {
+        List<Runnable> tasks = new ArrayList<>();
+        AtomicInteger successCounter = new AtomicInteger(0);
+
+        // Task 1: Throws an exception
+        tasks.add(() -> {
+            throw new RuntimeException("Calculation failed!");
+        });
+
+        // Task 2: Valid task
+        tasks.add(() -> successCounter.incrementAndGet());
+
+        // This should not hang indefinitely despite the exception in Task 1
+        assertDoesNotThrow(() -> executor.submitAll(tasks));
+
+        // Ensure the valid task still finished
+        assertEquals(1, successCounter.get(), "The valid task should have completed despite the neighbor's failure");
+    }
+
+    /**
+     * Stress Test (Large Matrices Equivalent):
+     * Simulates processing a very large matrix by submitting a high volume of small tasks.
+     * Checks for race conditions and dropped tasks.
+     */
+    @Test
+    void testHighLoadProcessing_1000Tasks() {
+        int taskCount = 1000;
+        AtomicInteger counter = new AtomicInteger(0);
+        List<Runnable> tasks = new ArrayList<>(taskCount);
+
+        for (int i = 0; i < taskCount; i++) {
+            tasks.add(counter::incrementAndGet);
+        }
+
+        executor.submitAll(tasks);
+
+        assertEquals(taskCount, counter.get(), "All 1000 tasks should have been processed successfully");
+    }
+
+    /**
+     * Concurrency Test:
+     * Verifies that the TiredExecutor is thread-safe itself.
+     * Multiple external threads submit tasks to the executor simultaneously.
+     */
+    @Test
+    void testConcurrentSubmissionsFromMultipleThreads() throws InterruptedException {
+        int numberOfSubmitters = 5;
+        int tasksPerSubmitter = 100;
+        AtomicInteger totalProcessed = new AtomicInteger(0);
+        
+        Thread[] submitters = new Thread[numberOfSubmitters];
+        TiredExecutor sharedExecutor = executor; // Use the setup executor
+
+        for (int i = 0; i < numberOfSubmitters; i++) {
+            submitters[i] = new Thread(() -> {
+                List<Runnable> batch = new ArrayList<>();
+                for (int j = 0; j < tasksPerSubmitter; j++) {
+                    batch.add(totalProcessed::incrementAndGet);
+                }
+                sharedExecutor.submitAll(batch);
+            });
+            submitters[i].start();
+        }
+
+        // Wait for all submitter threads to finish
+        for (Thread t : submitters) {
+            t.join();
+        }
+
+        assertEquals(numberOfSubmitters * tasksPerSubmitter, totalProcessed.get(), 
+            "All tasks from concurrent submitters should be processed");
+    }
+
+    /**
+     * Edge Case: Single Thread Execution.
+     * Verifies logic holds when pool size is 1 (essentially serial execution).
+     */
+    @Test
+    void testSingleThreadExecutor_SerialBehavior() throws InterruptedException {
+        // Setup a local executor with only 1 worker
+        TiredExecutor singleThreadExecutor = new TiredExecutor(1);
+        AtomicInteger counter = new AtomicInteger(0);
+        
+        List<Runnable> tasks = new ArrayList<>();
+        for(int i=0; i<5; i++) {
+            final int order = i;
+            tasks.add(() -> {
+                // Should execute roughly in order if tasks are quick, 
+                // but main check is that they all finish.
+                counter.incrementAndGet();
+            });
+        }
+
+        singleThreadExecutor.submitAll(tasks);
+        singleThreadExecutor.shutdown();
+
+        assertEquals(5, counter.get());
+    }
 }

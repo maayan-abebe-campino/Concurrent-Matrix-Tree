@@ -79,13 +79,12 @@ public class TiredThread extends Thread implements Comparable<TiredThread> {
         while (alive.get()) {
             try {
                 // Update idle time before waiting for task
-                long idleStart = idleStartTime.get();
-                if (idleStart > 0) {
-                    timeIdle.addAndGet(System.nanoTime() - idleStart);
-                }
-                
-                // Wait for a task
-                Runnable task = handoff.take();
+                long waitStart = System.nanoTime();
+                Runnable task = handoff.take(); // Wait for a task = "sleeping"
+                long waitEnd = System.nanoTime();
+
+                // Update idle time
+                timeIdle.addAndGet(waitEnd - waitStart);
                 
                 // Check for poison pill
                 if (task == POISON_PILL) {

@@ -48,6 +48,17 @@ public class LinearAlgebraEngine {
 
 
     public void loadAndCompute(ComputationNode node) {
+        // Validity checks
+        int numOfChildren = node.getChildren().size();
+        if (node.getNodeType() == ComputationNodeType.ADD || node.getNodeType() == ComputationNodeType.MULTIPLY) {
+            if (numOfChildren < 2) {
+                throw new IllegalArgumentException("Illegal operation: Binary operation expects at least two operands");
+            }
+        } else if (node.getNodeType() == ComputationNodeType.NEGATE || node.getNodeType() == ComputationNodeType.TRANSPOSE) {
+            if (numOfChildren != 1) {
+                throw new IllegalArgumentException("Illegal operation: Unary operation expects exactly one operand");
+            }
+        }
         // Load operand matrices from children
         List<ComputationNode> children = node.getChildren();
         ComputationNodeType nodeType = node.getNodeType();
@@ -71,7 +82,7 @@ public class LinearAlgebraEngine {
         } else if (nodeType == ComputationNodeType.TRANSPOSE) {
             tasks = createTransposeTasks();
         } else {
-            throw new IllegalStateException("Unknown operation type: " + nodeType);
+            throw new IllegalStateException("Illegal operation: Unknown operation type: " + nodeType);
         }
         
         // Submit all tasks and wait for completion using executor

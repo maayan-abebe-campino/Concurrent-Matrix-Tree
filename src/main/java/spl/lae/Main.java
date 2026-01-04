@@ -2,12 +2,14 @@ package spl.lae;
 import java.io.IOException;
 import java.text.ParseException;
 
-import parser.*;
+import parser.ComputationNode;
+import parser.InputParser;
+import parser.OutputWriter;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         if (args.length != 3) {
-            System.err.println("Usage: java Main <input_file> <output_file> <num_threads>");
+            System.err.println("Usage: java Main <num_threads> <input_file> <output_file>");
             System.exit(1);
         }
         
