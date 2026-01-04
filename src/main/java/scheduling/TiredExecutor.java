@@ -101,9 +101,7 @@ public class TiredExecutor {
     }
 
     public synchronized String getWorkerReport() {
-        new Exception("getWorkerReport called").printStackTrace(); // Debug trace
         StringBuilder report = new StringBuilder();
-        report.insert(0, "### REPORT FROM TiredExecutor v2 ###\n"); //Debug header
         report.append("Worker Statistics:\n");
         report.append("==================\n");
         
