@@ -1,3 +1,15 @@
+/**
+ * Represents a worker thread with a fatigue factor.
+ * This class tracks the time spent on tasks and prioritizes idle time to reduce fatigue.
+ *
+ * <p>Invariants:
+ * - The fatigue factor is constant for each thread.
+ * - The thread processes one task at a time.
+ *
+ * <p>Implementation Details:
+ * - Uses a single-slot blocking queue for task handoff.
+ * - Tracks idle and busy times to calculate fatigue dynamically.
+ */
 package scheduling;
 
 import java.util.concurrent.ArrayBlockingQueue;

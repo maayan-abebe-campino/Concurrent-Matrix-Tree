@@ -1,3 +1,15 @@
+/**
+ * Core engine for performing linear algebra computations.
+ * This class processes computation trees and executes matrix operations using a thread pool.
+ *
+ * <p>Invariants:
+ * - The computation tree must be properly nested before execution.
+ * - The executor is properly shut down after computations.
+ *
+ * <p>Implementation Details:
+ * - Uses a TiredExecutor to manage task execution.
+ * - Resolves computation nodes by performing matrix operations in parallel.
+ */
 package spl.lae;
 
 import parser.*;

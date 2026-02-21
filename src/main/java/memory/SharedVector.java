@@ -1,3 +1,16 @@
+/**
+ * Represents a shared vector that supports concurrent operations.
+ * This class provides thread-safe access and modification of vector elements
+ * and supports operations such as addition and negation.
+ *
+ * <p>Invariants:
+ * - The vector is immutable in size after initialization.
+ * - All read and write operations are thread-safe.
+ *
+ * <p>Implementation Details:
+ * - The vector is backed by a double array.
+ * - A ReadWriteLock is used to ensure thread safety for concurrent access.
+ */
 package memory;
 
 import java.util.concurrent.locks.ReadWriteLock;

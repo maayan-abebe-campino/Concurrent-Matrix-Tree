@@ -1,3 +1,15 @@
+/**
+ * Writes computation results or error messages to output files.
+ * This class supports writing matrices or error messages in JSON format.
+ *
+ * <p>Invariants:
+ * - The output file path must be valid and writable.
+ * - The result matrix or error message must not be null.
+ *
+ * <p>Implementation Details:
+ * - Uses the Jackson library for JSON serialization.
+ * - Provides overloaded methods for writing matrices and error messages.
+ */
 package parser;
 
 import java.io.File;

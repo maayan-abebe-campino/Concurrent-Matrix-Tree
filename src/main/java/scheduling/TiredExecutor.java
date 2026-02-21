@@ -1,3 +1,15 @@
+/**
+ * A thread pool executor that assigns tasks to the least fatigued worker.
+ * This class ensures efficient task execution by prioritizing less busy threads.
+ *
+ * <p>Invariants:
+ * - The idleMinHeap always contains non-busy workers.
+ * - The inFlight counter accurately reflects the number of running tasks.
+ *
+ * <p>Implementation Details:
+ * - Uses a priority queue to manage worker threads based on fatigue.
+ * - Tasks are wrapped to ensure proper cleanup after execution.
+ */
 package scheduling;
 
 import java.util.concurrent.PriorityBlockingQueue;

@@ -1,3 +1,17 @@
+/**
+ * Represents a shared matrix that supports concurrent operations.
+ * This class provides methods to load matrices in row-major or column-major order
+ * and ensures thread safety for matrix operations.
+ *
+ * <p>Invariants:
+ * - The matrix is always represented as an array of SharedVector objects.
+ * - Each SharedVector maintains its own thread safety.
+ *
+ * <p>Implementation Details:
+ * - The matrix is loaded using the `loadRowMajor` or `loadColumnMajor` methods.
+ * - Internally, the matrix is stored as an array of vectors, where each vector
+ *   represents a row or column depending on the orientation.
+ */
 package memory;
 
 public class SharedMatrix {

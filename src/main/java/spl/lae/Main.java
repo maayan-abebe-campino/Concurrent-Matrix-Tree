@@ -1,3 +1,15 @@
+/**
+ * Entry point for the Linear Algebra Engine application.
+ * This class parses input files, runs computations, and writes results to output files.
+ *
+ * <p>Invariants:
+ * - The application requires exactly three command-line arguments.
+ * - The input file must exist and be readable.
+ *
+ * <p>Implementation Details:
+ * - Uses the LinearAlgebraEngine to process computation trees.
+ * - Handles exceptions to ensure proper error reporting and cleanup.
+ */
 package spl.lae;
 import java.io.IOException;
 import java.text.ParseException;

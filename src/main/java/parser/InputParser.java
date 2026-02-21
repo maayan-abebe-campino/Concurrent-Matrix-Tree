@@ -1,3 +1,15 @@
+/**
+ * Parses input JSON files to construct computation trees.
+ * This class reads JSON files and converts them into a tree of ComputationNode objects.
+ *
+ * <p>Invariants:
+ * - The input JSON must conform to the expected schema (operator and operands).
+ * - Parsed nodes are always valid ComputationNode objects.
+ *
+ * <p>Implementation Details:
+ * - Uses the Jackson library for JSON parsing.
+ * - Recursively parses JSON nodes to construct the computation tree.
+ */
 package parser;
 
 import com.fasterxml.jackson.databind.JsonNode;

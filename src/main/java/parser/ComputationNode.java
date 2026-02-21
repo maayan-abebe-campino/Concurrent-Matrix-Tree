@@ -1,3 +1,16 @@
+/**
+ * Represents a node in a computation tree.
+ * A node can either be an operation (e.g., ADD, MULTIPLY) or a matrix.
+ * Operation nodes have children, while matrix nodes store a 2D array.
+ *
+ * <p>Invariants:
+ * - MATRIX nodes always have a non-null matrix field.
+ * - Operation nodes always have a non-empty list of children.
+ *
+ * <p>Implementation Details:
+ * - The node type is determined at construction and cannot be changed.
+ * - The `mapOperator` method maps string operators to node types.
+ */
 package parser;
 
 import java.util.List;
